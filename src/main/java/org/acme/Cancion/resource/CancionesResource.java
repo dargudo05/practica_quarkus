@@ -6,6 +6,7 @@ import org.acme.Cancion.dto.SaveCancionDTO;
 import org.acme.Cancion.entity.Cancion;
 import org.acme.Cancion.service.CancionService;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -26,12 +27,14 @@ public class CancionesResource {
 	CancionService cancionService;
 
 	@GET
+	@RolesAllowed({"USER", "ADMIN"})
 	public List<Cancion> listar() {
 		return cancionService.findAll();
 	}
 
 	@GET
 	@Path("/{id}")
+	@RolesAllowed({"USER", "ADMIN"})
 	public Response buscarPorId(@PathParam("id") Long id) {
 		Cancion cancion = cancionService.findOne(id);
 		return cancion == null
@@ -41,6 +44,7 @@ public class CancionesResource {
 
 	@GET
 	@Path("/nombre/{nombre}")
+	@RolesAllowed({"USER", "ADMIN"})
 	public Response buscarPorNombre(@PathParam("nombre") String nombre) {
 		Cancion cancion = cancionService.findByNombre(nombre);
 		return cancion == null
@@ -49,6 +53,7 @@ public class CancionesResource {
 	}
 
 	@POST
+	@RolesAllowed("ADMIN")
 	public Response guardar(SaveCancionDTO cancionDTO) {
 		Cancion cancion = cancionService.save(cancionDTO);
 		return Response.status(Response.Status.CREATED).entity(cancion).build();
@@ -56,6 +61,7 @@ public class CancionesResource {
 
 	@DELETE
 	@Path("/{id}")
+	@RolesAllowed("ADMIN")
 	public Response eliminar(@PathParam("id") Long id) {
 		cancionService.eliminar(id);
 		return Response.noContent().build();

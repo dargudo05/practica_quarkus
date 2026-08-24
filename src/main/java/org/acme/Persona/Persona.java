@@ -34,5 +34,4 @@ public class Persona extends Base {
 
     @Column(name = "fecha_nacimiento", nullable = false)
     private LocalDate fechaNacimiento;
-
 }
