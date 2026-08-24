@@ -9,10 +9,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class CancionRepository implements PanacheRepository<Cancion> {
 
-    public Cancion findById(Long id) {
-        return find("id", id).firstResult();
-    }
-
     public Cancion findByNombre(String nombre) {
         return find("nombre", nombre).firstResult();
     }
