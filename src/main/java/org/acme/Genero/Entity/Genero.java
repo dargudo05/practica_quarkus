@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.acme.Common.Base;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,11 +23,11 @@ public class Genero extends Base {
     @Column(name = "nombre", nullable = false)
     private String nombre;
 
-    @JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "genero", fetch = FetchType.LAZY)
     private List<GeneroCancion> canciones;
 
-    @JsonBackReference
+    @JsonManagedReference
     @OneToMany(mappedBy = "genero", fetch = FetchType.LAZY)
     private List<GeneroArtista> artistaGenero;
 

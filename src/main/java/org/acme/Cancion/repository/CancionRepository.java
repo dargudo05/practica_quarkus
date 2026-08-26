@@ -13,10 +13,6 @@ public class CancionRepository implements PanacheRepository<Cancion> {
         return find("nombre", nombre).firstResult();
     }
 
-    public void save(Cancion cancion) {
-        persist(cancion);
-    }
-
     public void delete(Long id) {
         update("estado = true where id = ?1", id);
     }

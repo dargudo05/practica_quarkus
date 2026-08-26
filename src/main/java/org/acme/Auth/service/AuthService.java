@@ -40,12 +40,10 @@ public class AuthService {
             );
         }
 
-        Persona personaExistente = null;
-
-        //obtener persona asociada por ID
+        Persona personaPorId = null;
         if (registerDTO.personaId() != null) {
-            personaExistente = personaRepository.findById(registerDTO.personaId());
-            if (personaExistente == null) {
+            personaPorId = personaRepository.findById(registerDTO.personaId());
+            if (personaPorId == null) {
                 throw new WebApplicationException(
                         Response.status(Response.Status.NOT_FOUND)
                                 .entity("No se encontró la Persona con ID: " + registerDTO.personaId())
@@ -53,9 +51,38 @@ public class AuthService {
                 );
             }
 
-        //obtener persona asociada por cédula
-        } else if (registerDTO.cedula() != null && !registerDTO.cedula().isBlank()) {
-            personaExistente = personaRepository.findByCedula(registerDTO.cedula());
+        }
+
+        Persona personaPorCedula = registerDTO.cedula() != null && !registerDTO.cedula().isBlank()
+            ? personaRepository.findByCedula(registerDTO.cedula())
+            : null;
+        Persona personaPorCorreo = registerDTO.correo() != null && !registerDTO.correo().isBlank()
+            ? personaRepository.findByCorreo(registerDTO.correo())
+            : null;
+
+        if ((personaPorId != null && personaPorCedula != null
+            && !personaPorId.getId().equals(personaPorCedula.getId()))
+            || (personaPorId != null && personaPorCorreo != null
+            && !personaPorId.getId().equals(personaPorCorreo.getId()))
+            || (personaPorCedula != null && personaPorCorreo != null
+            && !personaPorCedula.getId().equals(personaPorCorreo.getId()))) {
+            throw new WebApplicationException(
+                    Response.status(Response.Status.CONFLICT)
+                    .entity("La cédula y el correo pertenecen a personas diferentes.")
+                            .build()
+            );
+        }
+
+        Persona personaExistente = personaPorId != null
+            ? personaPorId
+            : personaPorCedula != null ? personaPorCedula : personaPorCorreo;
+
+        if (personaExistente != null && usuarioRepository.findByPersonaId(personaExistente.getId()) != null) {
+            throw new WebApplicationException(
+                Response.status(Response.Status.CONFLICT)
+                    .entity("La Persona ya está asociada a un usuario.")
+                    .build()
+            );
         }
 
         Long personaId = null;

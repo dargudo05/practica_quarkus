@@ -21,7 +21,7 @@ import jakarta.ws.rs.core.Response;
 @Path("/api/cancion")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
-public class CancionesResource {
+public class CancionResource {
 
 	@Inject
 	CancionService cancionService;

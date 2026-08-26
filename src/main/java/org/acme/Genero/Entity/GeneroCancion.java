@@ -3,7 +3,7 @@ package org.acme.Genero.Entity;
 import org.acme.Cancion.entity.Cancion;
 import org.acme.Common.Base;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,13 +20,10 @@ import lombok.EqualsAndHashCode;
 @Table(name = "genero_cancion")
 public class GeneroCancion extends Base {
 
-    @Column(name = "nombre", nullable = false)
-    private String nombre;
-
     @Column(name = "genero", nullable = false)
     private Long generoId;
     
-    @JsonManagedReference
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "genero", insertable = false, updatable = false)
     private Genero genero;
@@ -34,7 +31,7 @@ public class GeneroCancion extends Base {
     @Column(name = "cancion", nullable = false)
     private Long cancionId;
 
-    @JsonManagedReference
+    @JsonBackReference
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cancion", insertable = false, updatable = false)
     private Cancion cancion;

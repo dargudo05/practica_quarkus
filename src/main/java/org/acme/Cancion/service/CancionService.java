@@ -37,7 +37,7 @@ public class CancionService {
         cancion.setGeneroId(cancionDTO.generoId());
         cancion.setFechaLanzamiento(cancionDTO.fechaLanzamiento());     
         
-        cancionRepository.save(cancion);
+        cancionRepository.persist(cancion);
 
         return cancion;
     }

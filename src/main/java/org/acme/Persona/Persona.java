@@ -29,7 +29,7 @@ public class Persona extends Base {
     private String cedula;
 
     @Email
-    @Column(name = "correo", nullable = false)
+    @Column(name = "correo", nullable = false, unique = true)
     private String correo;
 
     @Column(name = "fecha_nacimiento", nullable = false)
