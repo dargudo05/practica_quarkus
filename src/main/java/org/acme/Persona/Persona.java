@@ -25,7 +25,7 @@ public class Persona extends Base {
     private String apellido;
 
     @Pattern(regexp = "\\d{10}")
-    @Column(name = "cedula", nullable = false)
+    @Column(name = "cedula", nullable = false, unique = true)
     private String cedula;
 
     @Email

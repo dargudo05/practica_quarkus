@@ -2,11 +2,13 @@ package org.acme.Auth.service;
 
 import org.acme.Auth.dto.AuthResponseDTO;
 import org.acme.Auth.dto.LoginDTO;
+import org.acme.Auth.dto.PerfilResponseDTO;
 import org.acme.Auth.dto.RegisterDTO;
 import org.acme.Persona.Persona;
 import org.acme.Persona.Usuario;
 import org.acme.Persona.repository.PersonaRepository;
 import org.acme.Persona.repository.UsuarioRepository;
+import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import io.quarkus.elytron.security.common.BcryptUtil;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -38,10 +40,11 @@ public class AuthService {
             );
         }
 
-        Long personaId = null;
+        Persona personaExistente = null;
 
+        //obtener persona asociada por ID
         if (registerDTO.personaId() != null) {
-            Persona personaExistente = personaRepository.findById(registerDTO.personaId());
+            personaExistente = personaRepository.findById(registerDTO.personaId());
             if (personaExistente == null) {
                 throw new WebApplicationException(
                         Response.status(Response.Status.NOT_FOUND)
@@ -49,9 +52,20 @@ public class AuthService {
                                 .build()
                 );
             }
+
+        //obtener persona asociada por cédula
+        } else if (registerDTO.cedula() != null && !registerDTO.cedula().isBlank()) {
+            personaExistente = personaRepository.findByCedula(registerDTO.cedula());
+        }
+
+        Long personaId = null;
+
+        //si se encontró persona asociada, la usa
+        if (personaExistente != null) {
             personaId = personaExistente.getId();
-        } 
-        else if (registerDTO.nombre() != null && !registerDTO.nombre().isBlank()) {
+
+        //sino, la crea de 0
+        } else if (registerDTO.nombre() != null && !registerDTO.nombre().isBlank()) {
             Persona nuevaPersona = new Persona();
             nuevaPersona.setNombre(registerDTO.nombre());
             nuevaPersona.setApellido(registerDTO.apellido());
@@ -95,5 +109,20 @@ public class AuthService {
 
     public Usuario findByUsername(String username) {
         return usuarioRepository.findByUsername(username);
+    }
+
+    public PerfilResponseDTO getPerfil(JsonWebToken jwt) {
+        Usuario usuario = findByUsername(jwt.getName());
+        Persona persona = usuario != null && usuario.getPersonaId() != null
+                ? personaRepository.findById(usuario.getPersonaId())
+                : null;
+
+        return new PerfilResponseDTO(
+            usuario.getUsername(),
+            jwt.getGroups(),
+            usuario.getId(),
+            usuario.getPersonaId(),
+            persona
+        );
     }
 }

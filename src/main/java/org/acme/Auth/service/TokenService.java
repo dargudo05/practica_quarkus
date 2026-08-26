@@ -25,12 +25,7 @@ public class TokenService {
                 .upn(usuario.getUsername())
                 .subject(usuario.getUsername())
                 .groups(roles)
-                .claim("userId", usuario.getId())
                 .expiresIn(Duration.ofHours(24));
-
-        if (usuario.getPersonaId() != null) {
-            claims.claim("personaId", usuario.getPersonaId());
-        }
 
         return claims.sign();
     }
