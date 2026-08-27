@@ -8,6 +8,10 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class PersonaRepository implements PanacheRepository<Persona> {
 
+    public Persona findByKeycloakUserId(String keycloakUserId) {
+        return find("keycloakUserId", keycloakUserId).firstResult();
+    }
+
     public Persona findByCedula(String cedula) {
         return find("cedula", cedula).firstResult();
     }
