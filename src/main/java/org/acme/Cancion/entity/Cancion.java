@@ -24,7 +24,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "canciones")
+@Table(name = "cancion")
 public class Cancion extends Base {
 
     @Column(name = "nombre", nullable = false)
@@ -39,7 +39,7 @@ public class Cancion extends Base {
     private Genero genero;
 
     @JsonBackReference
-    @OneToMany(mappedBy = "canciones", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cancion", fetch = FetchType.LAZY)
     List<GeneroCancion> generos;
 
     @Column(name = "fecha_lanzamiento", nullable = false)

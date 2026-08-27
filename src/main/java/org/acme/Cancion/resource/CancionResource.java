@@ -28,7 +28,7 @@ public class CancionResource {
 
 	@GET
 	@RolesAllowed({"USER", "ADMIN"})
-	public List<Cancion> listar() {
+	public List<Cancion> obtenerTodos() {
 		return cancionService.findAll();
 	}
 

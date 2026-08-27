@@ -33,24 +33,15 @@ public class AuthService {
     public AuthResponseDTO register(RegisterDTO registerDTO) {
         Usuario existingUser = usuarioRepository.findByUsername(registerDTO.username());
         if (existingUser != null) {
-            throw new WebApplicationException(
-                    Response.status(Response.Status.CONFLICT)
-                            .entity("El nombre de usuario ya está registrado.")
-                            .build()
-            );
+            throw new WebApplicationException("El nombre de usuario ya está registrado.", Response.Status.CONFLICT);
         }
 
         Persona personaPorId = null;
-        if (registerDTO.personaId() != null) {
+        if (registerDTO.personaId() != null && registerDTO.personaId() > 0) {
             personaPorId = personaRepository.findById(registerDTO.personaId());
             if (personaPorId == null) {
-                throw new WebApplicationException(
-                        Response.status(Response.Status.NOT_FOUND)
-                                .entity("No se encontró la Persona con ID: " + registerDTO.personaId())
-                                .build()
-                );
+                throw new WebApplicationException("No se encontró la Persona con ID: " + registerDTO.personaId(), Response.Status.NOT_FOUND);
             }
-
         }
 
         Persona personaPorCedula = registerDTO.cedula() != null && !registerDTO.cedula().isBlank()
@@ -66,11 +57,7 @@ public class AuthService {
             && !personaPorId.getId().equals(personaPorCorreo.getId()))
             || (personaPorCedula != null && personaPorCorreo != null
             && !personaPorCedula.getId().equals(personaPorCorreo.getId()))) {
-            throw new WebApplicationException(
-                    Response.status(Response.Status.CONFLICT)
-                    .entity("La cédula y el correo pertenecen a personas diferentes.")
-                            .build()
-            );
+            throw new WebApplicationException("La cédula y el correo pertenecen a personas diferentes.", Response.Status.CONFLICT);
         }
 
         Persona personaExistente = personaPorId != null
@@ -78,21 +65,27 @@ public class AuthService {
             : personaPorCedula != null ? personaPorCedula : personaPorCorreo;
 
         if (personaExistente != null && usuarioRepository.findByPersonaId(personaExistente.getId()) != null) {
-            throw new WebApplicationException(
-                Response.status(Response.Status.CONFLICT)
-                    .entity("La Persona ya está asociada a un usuario.")
-                    .build()
-            );
+            throw new WebApplicationException("La Persona ya está asociada a un usuario.", Response.Status.CONFLICT);
         }
 
         Long personaId = null;
 
-        //si se encontró persona asociada, la usa
+        // Si se encontró persona asociada existente, la usa
         if (personaExistente != null) {
             personaId = personaExistente.getId();
 
-        //sino, la crea de 0
+        // Sino, si se enviaron datos para crear una nueva Persona, la valida y crea
         } else if (registerDTO.nombre() != null && !registerDTO.nombre().isBlank()) {
+            if (registerDTO.apellido() == null || registerDTO.apellido().isBlank()
+                || registerDTO.cedula() == null || registerDTO.cedula().isBlank()
+                || registerDTO.correo() == null || registerDTO.correo().isBlank()
+                || registerDTO.fechaNacimiento() == null) {
+                throw new WebApplicationException(
+                    "Para crear una nueva persona debe completar: nombre, apellido, cédula (10 dígitos), correo y fechaNacimiento.", 
+                    Response.Status.BAD_REQUEST
+                );
+            }
+
             Persona nuevaPersona = new Persona();
             nuevaPersona.setNombre(registerDTO.nombre());
             nuevaPersona.setApellido(registerDTO.apellido());
@@ -123,11 +116,7 @@ public class AuthService {
     public AuthResponseDTO login(LoginDTO loginDTO) {
         Usuario usuario = usuarioRepository.findByUsername(loginDTO.username());
         if (usuario == null || !BcryptUtil.matches(loginDTO.password(), usuario.getPassword())) {
-            throw new WebApplicationException(
-                    Response.status(Response.Status.UNAUTHORIZED)
-                            .entity("Credenciales incorrectas: usuario o contraseña inválidos.")
-                            .build()
-            );
+            throw new WebApplicationException("Credenciales incorrectas: usuario o contraseña inválidos.", Response.Status.UNAUTHORIZED);
         }
 
         String token = tokenService.generateToken(usuario);

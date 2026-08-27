@@ -18,6 +18,9 @@ public class TokenService {
     @ConfigProperty(name = "smallrye.jwt.new-token.issuer", defaultValue = "https://practica-quarkus.acme.org/issuer")
     String issuer;
 
+    @ConfigProperty(name = "smallrye.jwt.sign.key")
+    String secretKey;
+
     public String generateToken(Usuario usuario) {
         Set<String> roles = new HashSet<>(Collections.singletonList(usuario.getRol()));
 
@@ -27,6 +30,6 @@ public class TokenService {
                 .groups(roles)
                 .expiresIn(Duration.ofHours(24));
 
-        return claims.sign();
+        return claims.signWithSecret(secretKey);
     }
 }

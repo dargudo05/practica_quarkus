@@ -1,6 +1,5 @@
 package org.acme.Persona.controller;
 
-import org.acme.Cancion.entity.Cancion;
 import org.acme.Persona.Persona;
 import org.acme.Persona.dto.SavePersonaDTO;
 import org.acme.Persona.service.PersonaService;
@@ -9,6 +8,7 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -29,9 +29,10 @@ public class PersonaResource {
     @RolesAllowed({"USER", "ADMIN"})
     public Response buscarPorId(@PathParam("id") Long id) {
 		Persona persona = personaService.findOne(id);
-		return persona == null
-				? Response.status(Response.Status.NOT_FOUND).build()
-				: Response.ok(persona).build();
+		if (persona == null) {
+			throw new NotFoundException("No se encontró la persona con ID: " + id);
+		}
+		return Response.ok(persona).build();
 	}
 
     @POST
